@@ -6,18 +6,22 @@ import (
 	"strings"
 )
 
-// exitBoardReprLight is the entity representation treated as a light by the exit
-// board. Windows are matched by virtual-device type (any contact sensor),
-// regardless of representation.
-const exitBoardReprLight = "light"
+// exitBoardReprLight and exitBoardReprSocket are the entity representations
+// treated as "something left on" by the exit board: a socket that is ON yields
+// the same status as a light that is ON. Windows are matched by virtual-device
+// type (any contact sensor), regardless of representation.
+const (
+	exitBoardReprLight  = "light"
+	exitBoardReprSocket = "socket"
+)
 
 // ExitBoardService publishes a per-room status code to MQTT so an exit panel can
 // show whether each room is safe to leave (lights off, windows closed).
 //
-// For every room containing at least one light entity or contact sensor it
-// publishes to <MQTTPrefix>/<room_id>:
-//   - 0: all windows closed and all lights off
-//   - 1: all windows closed, at least one light on
+// For every room containing at least one light/socket entity or contact sensor
+// it publishes to <MQTTPrefix>/<room_id>:
+//   - 0: all windows closed and all lights/sockets off
+//   - 1: all windows closed, at least one light or socket on
 //   - 2: at least one window open (takes priority over lights)
 type ExitBoardService struct {
 	cfg  *ExitBoardConfig
@@ -72,7 +76,7 @@ func (s *ExitBoardService) onDeviceUpdate(v *VirtualDevice) {
 }
 
 // publishRoom computes and publishes the current status code for a room. Rooms
-// with neither a light nor a contact sensor are skipped.
+// with neither a light/socket nor a contact sensor are skipped.
 func (s *ExitBoardService) publishRoom(room RoomConfig) {
 	code, relevant := s.computeCode(room)
 	if !relevant {
@@ -84,8 +88,8 @@ func (s *ExitBoardService) publishRoom(room RoomConfig) {
 	}
 }
 
-// computeCode derives the room status code from its lights and contact sensors.
-// relevant is false when the room has neither, in which case nothing is published.
+// computeCode derives the room status code from its lights, sockets and contact
+// sensors. relevant is false when the room has none of them, in which case nothing is published.
 func (s *ExitBoardService) computeCode(room RoomConfig) (code int, relevant bool) {
 	// Index current devices by ID for O(1) lookup.
 	devices := s.vdev.Devices()
@@ -108,8 +112,8 @@ func (s *ExitBoardService) computeCode(room RoomConfig) (code int, relevant bool
 			continue
 		}
 
-		// Lights: entities represented as lights.
-		if e.Representation == exitBoardReprLight {
+		// Lights and sockets: either one left ON counts as "light on".
+		if e.Representation == exitBoardReprLight || e.Representation == exitBoardReprSocket {
 			relevant = true
 			var state any
 			if dev != nil {

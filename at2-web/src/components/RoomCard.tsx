@@ -78,6 +78,16 @@ export const RoomCard: FC<{ room: RoomState }> = ({ room }) => {
             roomId={room.id}
             roomName={getName(room.localized_name, room.id)}
           />
+          <RelayGroupControl
+            entities={
+              room.entities.filter(
+                (e): e is any => e.representation === "socket"
+              ) as any
+            }
+            kind="socket"
+            roomId={room.id}
+            roomName={getName(room.localized_name, room.id)}
+          />
           <PrinterControl
             entities={printerEntities}
             open={printersOpen}

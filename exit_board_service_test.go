@@ -8,6 +8,7 @@ func TestExitBoardComputeCode(t *testing.T) {
 		Entities: []EntityConfig{
 			{ID: "light1", Representation: exitBoardReprLight},
 			{ID: "light2", Representation: exitBoardReprLight},
+			{ID: "socket1", Representation: exitBoardReprSocket},
 			{ID: "window1"}, // window matched by vdev type, not representation
 			{ID: "temp1", Representation: "temperature"},
 		},
@@ -32,6 +33,15 @@ func TestExitBoardComputeCode(t *testing.T) {
 				"window1": {VdevTypeContact, true},
 			},
 			want: 0,
+		},
+		{
+			name: "a socket on counts as a light on",
+			devices: map[string]device{
+				"light1":  {VdevTypeRelay, "OFF"},
+				"socket1": {VdevTypeRelay, "ON"},
+				"window1": {VdevTypeContact, true},
+			},
+			want: 1,
 		},
 		{
 			name:    "unknown states ignored",

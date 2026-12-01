@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { useState, useRef } from "react";
-import { Lightbulb, Fan } from "lucide-react";
+import { Lightbulb, Fan, Plug } from "lucide-react";
 import { useLocale } from "../locale";
 import type { RelayEntity } from "../schema";
 import { Button } from "./ui/button";
@@ -26,19 +26,19 @@ import { RelayConfirmationDialog } from "./RelayConfirmationDialog";
  * RelayGroupControl
  *
  * A reusable component that renders a single composite control (Button + Dropdown)
- * for a group of relay entities (either lights or fans) in a room.
+ * for a group of relay entities (lights, fans or sockets) in a room.
  *
  * Behavior:
  * - If there are no entities of the requested kind, it renders null.
- * - Shows one button with an icon (light bulb or fan).
+ * - Shows one button with an icon (light bulb, fan or plug).
  * - If one or more relays of that kind are ON, the icon is colored and a badge shows the count.
  * - Clicking the button opens a dropdown listing each relay with a Switch reflecting its state.
  * - Clicking a switch:
  *   - If not logged in -> Shows Login Dialog.
  *   - If logged in:
  *     - If Fan -> Calls API immediately (toggle).
- *     - If Light & turning OFF -> Shows Confirmation Dialog.
- *     - If Light & turning ON -> Calls API immediately.
+ *     - If Light/Socket & turning OFF -> Shows Confirmation Dialog.
+ *     - If Light/Socket & turning ON -> Calls API immediately.
  */
 interface RelayGroupControlProps {
   /**
@@ -46,9 +46,9 @@ interface RelayGroupControlProps {
    */
   entities: RelayEntity[];
   /**
-   * Relay kind to display ("light" or "fan").
+   * Relay kind to display ("light", "fan" or "socket").
    */
-  kind: "light" | "fan";
+  kind: "light" | "fan" | "socket";
   /**
    * Optional additional class names for the wrapper.
    */
@@ -119,12 +119,18 @@ export const RelayGroupControl: FC<RelayGroupControlProps> = ({
   const icon =
     kind === "light" ? (
       <Lightbulb className={iconCommon} />
+    ) : kind === "socket" ? (
+      <Plug className={iconCommon} />
     ) : (
       <Fan className={`${iconCommon} ${onCount > 0 ? "spin-slow" : ""}`} />
     );
 
   const ariaLabel =
-    kind === "light" ? t("Light controls") : t("Fan controls");
+    kind === "light"
+      ? t("Light controls")
+      : kind === "socket"
+        ? t("Socket controls")
+        : t("Fan controls");
 
   // Accent color logic: apply explicit hex accent when any relay is ON
   const variant = onCount > 0 ? "outlinePrimary" : "outline";

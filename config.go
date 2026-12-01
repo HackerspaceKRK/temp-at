@@ -74,12 +74,12 @@ type NavLinkConfig struct {
 
 // ExitBoardConfig configures the exit-board publisher. For each room a status
 // code (0/1/2) is published to <MQTTPrefix>/<room_id>:
-//   - 0: all windows closed and all lights off
-//   - 1: all windows closed, at least one light on
+//   - 0: all windows closed and all lights/sockets off
+//   - 1: all windows closed, at least one light or socket on
 //   - 2: at least one window open (takes priority over lights)
 //
-// Lights are entities with representation "light"; windows are entities with
-// representation "window".
+// Lights/sockets are entities with representation "light" or "socket"; windows
+// are any contact-type virtual devices in the room.
 type ExitBoardConfig struct {
 	// MQTTPrefix is the topic prefix, e.g. "exit_board" -> "exit_board/living_room".
 	MQTTPrefix string `yaml:"mqtt_prefix"`
@@ -284,7 +284,7 @@ type EntityConfig struct {
 
 	LocalizedName LocalizedString `yaml:"localized_name"`
 
-	// How the device should be represented in the UI (light, fan, etc.)
+	// How the device should be represented in the UI (light, fan, socket, etc.)
 	Representation string `yaml:"representation"`
 
 	// Prohibits controlling this device from the web page

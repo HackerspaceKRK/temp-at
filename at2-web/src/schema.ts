@@ -10,6 +10,7 @@ export type EntityRepresentation =
   | "light"
   | "fan"
   | "plug"
+  | "socket"
   | "power"
   | "co"
   | "gas"
@@ -132,11 +133,11 @@ export interface ContactEntity {
 }
 
 /**
- * Light / Fan / Plug relay entity.
+ * Light / Fan / Plug / Socket relay entity.
  * Some have explicit "OFF", others null (unknown / not yet fetched).
  */
 export interface RelayEntity {
-  representation: "light" | "fan" | "plug";
+  representation: "light" | "fan" | "plug" | "socket";
   id: string;
   localized_name: LocalizedName | null;
   type: "relay";

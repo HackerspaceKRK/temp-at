@@ -81,7 +81,7 @@ MQTT Broker
 | `printer_snapshots.go` / `snapshot_store.go` | Once a minute, grab a keyframe from each online printer via the StreamManager (reuses a running live stream), decode to JPEG by shelling out to `ffmpeg` (skipped gracefully when not installed), resize via the shared `SnapshotStore` (also used by the Frigate mapper) and publish into the printer vdev state |
 | `push_service.go` / `push_handlers.go` | Web Push (VAPID) — keys persisted in DB (`AppSettingModel`), per-print subscriptions (`PushSubscriptionModel`), `/api/v1/push/*` endpoints |
 | `emergency_entry.go` | `/api/v1/emergency-entry` (status) + `/open` — checks client subnet, OIDC groups and membership expiration (re-fetched from the IdP on open), then fires the door's HTTP request (URL is a `text/template` with `.Username`) |
-| `exit_board_service.go` | Publishes a per-room status code (0/1/2) to `<prefix>/<room_id>` over the main MQTT connection for an exit-status light panel; reacts to vdev state changes. Lights = `representation: light` (relay `ON`/`OFF`), windows = any `contact`-type vdev in the room (regardless of representation) |
+| `exit_board_service.go` | Publishes a per-room status code (0/1/2) to `<prefix>/<room_id>` over the main MQTT connection for an exit-status light panel; reacts to vdev state changes. Lights = `representation: light` or `socket` (relay `ON`/`OFF`; a socket left on counts as a light on), windows = any `contact`-type vdev in the room (regardless of representation) |
 
 ### Adding a New DHCP Switch/AP Vendor
 
@@ -142,7 +142,7 @@ Copy `at2.example.yaml` → `at2.yaml`. Key sections:
 - `dhcp` — optional DHCP lease tracking (router/switch/WiFi sources + per-group CIDR access control)
 - `bambu_printers` — optional list of Bambu Labs printers monitored over their local TLS MQTT interface; reference a printer's `id` from a room entity with `representation: printer` to show a status popover + web push notifications. Printers also appear on the `/printers` page with AMS filament info, minute camera snapshots and a login-gated live stream (`rtsp_port`, default 322)
 - `anycubic_printers` — optional list of Anycubic resin printers (`id`, `host`, `port` default 6000) polled over TCP; referenced from room entities with `representation: printer` like Bambu printers (no camera)
-- `exit_board` — optional; set `mqtt_prefix` to publish a per-room status code (0/1/2) to `<mqtt_prefix>/<room_id>` for an exit light panel. Lights = entities with `representation: light`, windows = any contact sensor in the room
+- `exit_board` — optional; set `mqtt_prefix` to publish a per-room status code (0/1/2) to `<mqtt_prefix>/<room_id>` for an exit light panel. Lights = entities with `representation: light` or `socket` (a socket ON reports like a light ON), windows = any contact sensor in the room
 - `emergency_entry` — optional; `allowed_subnets`, `required_groups` and `doors` (`id`, `name`, `localized_name`, `method`, `url` template). Enables the `/emergency-entry` page linked from the user menu
 - `nav_links` — optional list of custom navbar links (`name`, optional `localized_name`, `url`); each opens in a new tab with a lucide external-link icon (main navbar only, not kiosk)
 
