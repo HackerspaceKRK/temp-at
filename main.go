@@ -189,6 +189,7 @@ func main() {
 	app.Get("/api/v1/device-history", handleDeviceHistory)
 	app.Get("/api/v1/stats/usage-heatmap", handleUsageHeatmap)
 	app.Get("/api/v1/stats/power", handlePowerStats)
+	app.Get("/api/v1/problems", AuthMiddleware, handleProblems)
 	app.Get("/api/v1/debug/pprof-heap", AuthMiddleware, DebugAccessAuthMiddleware, handlePprofHeap)
 	app.Get("/api/v1/dhcp/leases", AuthMiddleware, handleDhcpLeases)
 	app.Get("/api/v1/printer-thumbnail/+", handlePrinterThumbnail)

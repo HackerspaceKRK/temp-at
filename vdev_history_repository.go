@@ -407,3 +407,15 @@ func (r *VirtualDeviceHistoryRepository) GetDevicesHistory(deviceNames []string,
 
 	return history, err
 }
+
+func (r *VirtualDeviceHistoryRepository) GetLastSeenTimes() (map[string]time.Time, error) {
+	var devices []VirtualDeviceModel
+	if err := r.db.Select("name", "last_seen_at").Where("last_seen_at IS NOT NULL").Find(&devices).Error; err != nil {
+		return nil, err
+	}
+	result := make(map[string]time.Time, len(devices))
+	for _, d := range devices {
+		result[d.Name] = *d.LastSeenAt
+	}
+	return result, nil
+}

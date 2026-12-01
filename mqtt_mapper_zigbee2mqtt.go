@@ -14,6 +14,7 @@ type Zigbee2MQTTMapperData struct {
 	StateKey    string `json:"state_key"`
 	BaseTopic   string `json:"base_topic"`
 	Endpoint    string `json:"endpoint"`
+	PowerSource string `json:"power_source"`
 }
 
 // Zigbee2MQTTMapper implements MQTTMapper for zigbee2mqtt messages.
@@ -82,6 +83,7 @@ func (m *Zigbee2MQTTMapper) DiscoverDevicesFromMessage(topic string, payload []b
 			continue
 		}
 		ieee, _ := devMap["ieee_address"].(string)
+		powerSource, _ := devMap["power_source"].(string)
 
 		defMap, _ := devMap["definition"].(map[string]any)
 		exposes, _ := defMap["exposes"].([]any)
@@ -128,6 +130,7 @@ func (m *Zigbee2MQTTMapper) DiscoverDevicesFromMessage(topic string, payload []b
 						Endpoint:    endpoint,
 						IEEEAddress: ieee,
 						StateKey:    stateKey,
+						PowerSource: powerSource,
 					},
 				})
 				continue
@@ -147,6 +150,7 @@ func (m *Zigbee2MQTTMapper) DiscoverDevicesFromMessage(topic string, payload []b
 						Endpoint:    endpoint,
 						IEEEAddress: ieee,
 						StateKey:    config.StateKey,
+						PowerSource: powerSource,
 					},
 				})
 			}

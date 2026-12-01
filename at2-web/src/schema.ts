@@ -315,3 +315,18 @@ export interface PowerStatsResponse {
   timestamps: number[];
   series: NumericSeries[];
 }
+
+export type ProblemKind =
+  | "LostContactBatteryPoweredZigbeeDevice"
+  | "LostContactMainsPoweredZigbeeDevice"
+  | "LostContactPowerMeter";
+
+/** Item of GET /api/v1/problems */
+export interface Problem {
+  kind: ProblemKind;
+  vdev_name: string;
+  room_id: string | null;
+  room_localized_name: LocalizedName | null;
+  /** RFC 3339 */
+  last_seen_at: string;
+}
