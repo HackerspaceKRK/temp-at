@@ -31,6 +31,9 @@ const RoomStatesPage = lazy(() =>
 const DhcpPage = lazy(() =>
   import("./pages/DhcpPage").then((m) => ({ default: m.DhcpPage })),
 );
+const ProblemsPage = lazy(() =>
+  import("./pages/ProblemsPage").then((m) => ({ default: m.ProblemsPage })),
+);
 const PrintersPage = lazy(() =>
   import("./pages/PrintersPage").then((m) => ({ default: m.PrintersPage })),
 );
@@ -61,6 +64,7 @@ export function App() {
           <Route element={<DefaultLayout />}>
             <Route path="/" element={<RoomStatesPage />} />
             <Route path="/dhcp" element={<DhcpPage />} />
+            <Route path="/problems" element={<ProblemsPage />} />
             <Route path="/printers" element={<PrintersPage />} />
             {/* Splat route: printer ids may contain slashes */}
             <Route path="/printers/*" element={<PrinterDetailPage />} />

@@ -64,7 +64,7 @@ MQTT Broker
 | `usage_stats.go` | Room occupancy statistics from device history |
 | `numeric_series.go` | Generic time-weighted bucket averaging for numeric vdev history, with complete days cached in `NumericSeriesDayCache` |
 | `power_stats.go` | `/api/v1/stats/power?range=48h\|7d` — stacked power usage per room (sum of its power sensors) plus `extra_power_meters` (5/30 min averages) for the main page chart |
-| `problem.go` | `/api/v1/problems` — devices that lost contact (no non-retained MQTT message within 10 min for power meters, 4 h for mains-powered and 14 h for battery-powered Zigbee devices, per z2m `power_source`), based on the persisted `LastSeenAt` (devices never seen are skipped). One entry per physical Zigbee device |
+| `problem.go` | `/api/v1/problems` — devices that lost contact (no non-retained MQTT message within 10 min for power meters, 4 h for mains-powered and 14 h for battery-powered Zigbee devices, per z2m `power_source`), based on the persisted `LastSeenAt` (devices never seen are skipped). One entry per physical Zigbee device. Shown on the login-only `/problems` page (`ProblemsPage.tsx`) |
 | `spaceapi.go` | SpaceAPI JSON endpoint |
 | `prometheus.go` | Prometheus metrics export |
 | `dhcp_service.go` | Background DHCP lease scraper: polls the router, persists lease lifecycle, enriches with connection info |

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { API_URL } from "./config";
 
@@ -12,6 +12,8 @@ interface AuthContextType {
   isLoading: boolean;
   login: () => void;
   logout: () => void;
+  /** Forget the user after the API rejected the session (HTTP 401). */
+  invalidateSession: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -77,8 +79,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const invalidateSession = useCallback(() => setUser(null), []);
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, isLoading, login, logout, invalidateSession }}
+    >
       {children}
     </AuthContext.Provider>
   );

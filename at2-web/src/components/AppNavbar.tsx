@@ -76,6 +76,7 @@ const NavItems: FC<{ vertical?: boolean; onNavigate?: () => void }> = ({
   const { t } = useTranslation();
   const { config } = useAppConfig();
   const { getName } = useLocale();
+  const { user } = useAuth();
   const roomStates = useLiveRoomStates();
   const hasPrinters = roomStates.some((room) =>
     room.entities.some((entity) => entity.type === "printer"),
@@ -101,6 +102,11 @@ const NavItems: FC<{ vertical?: boolean; onNavigate?: () => void }> = ({
       <NavLink to="/dhcp" className={navItemClass} onClick={onNavigate}>
         {t("DHCP")}
       </NavLink>
+      {user && (
+        <NavLink to="/problems" className={navItemClass} onClick={onNavigate}>
+          {t("Problems")}
+        </NavLink>
+      )}
       {config?.audio_system_ws_url && (
         <NavLink to="/sound-system" className={navItemClass} onClick={onNavigate}>
           {t("Sound System")}

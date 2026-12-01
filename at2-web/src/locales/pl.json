@@ -183,5 +183,14 @@
   "Layer height": "Wysokość warstwy",
   "Serial number": "Numer seryjny",
   "Elapsed": "Upłynęło",
-  "Resin": "Żywica"
+  "Resin": "Żywica",
+  "Problems": "Problemy",
+  "Problem": "Problem",
+  "Device": "Urządzenie",
+  "Room": "Pomieszczenie",
+  "Last seen": "Ostatnio widziane",
+  "No problems detected.": "Nie wykryto problemów.",
+  "No data from battery-powered sensor, please replace the battery.": "Brak danych z czujnika na baterię, proszę wymienić baterię.",
+  "No data from mains-powered device.": "Brak danych z urządzenia zasilanego z sieci.",
+  "No data from the power meter. Please reset it with the \"PM Lewy\" and \"PM Prawy\" circuit breakers.": "Brak danych z powermetera. Proszę zresetować bezpiecznikami \"PM Lewy\" i \"PM Prawy\"."
 }

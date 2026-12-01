@@ -22,6 +22,7 @@ import {
 import { useCallback, useEffect, useMemo, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../AuthContext";
+import { AuthGuard } from "../components/AuthGuard";
 import { Alert, AlertDescription } from "../components/ui/alert";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
@@ -76,14 +77,19 @@ interface DhcpLeasesResponse {
 
 const POLL_INTERVAL_MS = 30_000;
 
-export const DhcpPage: FC = () => {
+export const DhcpPage: FC = () => (
+  <AuthGuard>
+    <DhcpLeases />
+  </AuthGuard>
+);
+
+const DhcpLeases: FC = () => {
   const { t } = useTranslation();
-  const { user, isLoading: authLoading, login } = useAuth();
+  const { invalidateSession } = useAuth();
 
   const [data, setData] = useState<DhcpLeasesResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [forbidden, setForbidden] = useState(false);
-  const [sessionExpired, setSessionExpired] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const fetchLeases = useCallback(
@@ -91,7 +97,7 @@ export const DhcpPage: FC = () => {
       try {
         const res = await fetch(apiPath("api/v1/dhcp/leases"), { signal });
         if (res.status === 401) {
-          setSessionExpired(true);
+          invalidateSession();
           return;
         }
         if (res.status === 403) {
@@ -106,7 +112,6 @@ export const DhcpPage: FC = () => {
         setData(json);
         setError(null);
         setForbidden(false);
-        setSessionExpired(false);
       } catch (err) {
         if ((err as Error)?.name === "AbortError") return;
         setError(t("Error loading data"));
@@ -114,11 +119,10 @@ export const DhcpPage: FC = () => {
         setLoading(false);
       }
     },
-    [t],
+    [t, invalidateSession],
   );
 
   useEffect(() => {
-    if (!user) return;
     const controller = new AbortController();
     fetchLeases(controller.signal);
     const id = setInterval(() => fetchLeases(controller.signal), POLL_INTERVAL_MS);
@@ -126,19 +130,7 @@ export const DhcpPage: FC = () => {
       controller.abort();
       clearInterval(id);
     };
-  }, [user, fetchLeases]);
-
-  if (authLoading) {
-    return (
-      <main className="px-4 py-10 text-center text-muted-foreground">
-        {t("Loading...")}
-      </main>
-    );
-  }
-
-  if (!user || sessionExpired) {
-    return <LoginRequired onLogin={login} />;
-  }
+  }, [fetchLeases]);
 
   return (
     <main className="px-4 pb-10">
@@ -188,25 +180,6 @@ export const DhcpPage: FC = () => {
               })}
             </p>
           )}
-        </CardContent>
-      </Card>
-    </main>
-  );
-};
-
-const LoginRequired: FC<{ onLogin: () => void }> = ({ onLogin }) => {
-  const { t } = useTranslation();
-  return (
-    <main className="flex justify-center px-4 py-16">
-      <Card className="max-w-md text-center">
-        <CardHeader>
-          <CardTitle>{t("Login Required")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col items-center gap-4">
-          <p className="text-muted-foreground">
-            {t("You must be logged in to use this feature.")}
-          </p>
-          <Button onClick={onLogin}>{t("Log In")}</Button>
         </CardContent>
       </Card>
     </main>
