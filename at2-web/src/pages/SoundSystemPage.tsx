@@ -25,7 +25,28 @@ interface WallState {
   canonical: string;
 }
 
+interface NowPlaying {
+  source: string;
+  playback: string;
+  volume?: number;
+  active_user?: string | null;
+  position_ms?: number;
+  shuffle?: boolean;
+  repeat?: boolean;
+  track: {
+    title?: string;
+    artists?: string[];
+    album?: string;
+    duration_ms?: number;
+    uri?: string;
+  } | null;
+}
+
 interface AmdusiasState {
+  /** slug → now playing info (from lucyfer) */
+  nowPlaying: Record<string, NowPlaying>;
+  /** slug → album art URL */
+  albumArt: Record<string, string>;
   /** slug → group number (0 = no group) */
   roomGroups: Record<string, number>;
   /** normalizedWallName → wall info */
@@ -396,6 +417,63 @@ const VolumeSlider: FC<{
   );
 };
 
+// ─── Now playing ──────────────────────────────────────────────────────────────
+
+function formatTime(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+const NowPlayingCard: FC<{
+  roomName: string;
+  info: NowPlaying;
+  artUrl: string | undefined;
+}> = ({ roomName, info, artUrl }) => {
+  const { t } = useTranslation();
+  const track = info.track;
+  const playbackLabel =
+    info.playback === "playing"
+      ? t("Playing")
+      : info.playback === "paused"
+        ? t("Paused")
+        : info.playback === "stopped"
+          ? t("Stopped")
+          : info.playback;
+
+  return (
+    <div className="flex gap-3 rounded-lg border bg-background p-3 w-72">
+      {artUrl ? (
+        <img src={artUrl} alt="" className="size-16 shrink-0 rounded object-cover" />
+      ) : (
+        <div className="size-16 shrink-0 rounded bg-muted" />
+      )}
+      <div className="flex min-w-0 flex-col gap-0.5 text-xs">
+        <span className="font-semibold uppercase tracking-wide text-muted-foreground">
+          {roomName}
+        </span>
+        <span className="truncate text-sm font-medium" title={track?.title}>
+          {track?.title ?? "—"}
+        </span>
+        {track?.artists && track.artists.length > 0 && (
+          <span className="truncate text-muted-foreground">{track.artists.join(", ")}</span>
+        )}
+        {track?.album && <span className="truncate text-muted-foreground">{track.album}</span>}
+        <span className="text-muted-foreground">
+          {info.source} · {playbackLabel}
+          {info.active_user ? ` · ${info.active_user}` : ""}
+          {track?.duration_ms
+            ? ` · ${formatTime(info.position_ms ?? 0)} / ${formatTime(track.duration_ms)}`
+            : ""}
+          {info.shuffle ? " · 🔀" : ""}
+          {info.repeat ? " · 🔁" : ""}
+        </span>
+      </div>
+    </div>
+  );
+};
+
 // ─── Notice helper (matches EmergencyEntryPage pattern) ──────────────────────
 
 const Notice: FC<{ icon?: ReactNode; children: ReactNode }> = ({ icon, children }) => (
@@ -421,6 +499,8 @@ export const SoundSystemPage: FC = () => {
     roomGroups: {},
     walls: {},
     outputLevels: {},
+    nowPlaying: {},
+    albumArt: {},
   });
 
   const wsRef = useRef<WebSocket | null>(null);
@@ -451,6 +531,25 @@ export const SoundSystemPage: FC = () => {
           [key]: { wall_number: wallNumber, state: wallState, canonical: wall },
         },
       }));
+    } else if (action === "now_playing") {
+      const room = event.room as string;
+      const info = event as unknown as NowPlaying;
+      setAmdusiasState((prev) => {
+        const nowPlaying = { ...prev.nowPlaying };
+        // if (info.source === "none") delete nowPlaying[room];
+        // else
+          nowPlaying[room] = info;
+        return { ...prev, nowPlaying };
+      });
+    } else if (action === "album_art") {
+      const room = event.room as string;
+      const url = event.url as string | null;
+      setAmdusiasState((prev) => {
+        const albumArt = { ...prev.albumArt };
+        if (url) albumArt[room] = url;
+        else delete albumArt[room];
+        return { ...prev, albumArt };
+      });
     } else if (action === "set_output_level") {
       const room = event.room as string;
       const channel = event.channel as number;
@@ -498,7 +597,13 @@ export const SoundSystemPage: FC = () => {
         const msg = JSON.parse(evt.data as string) as Record<string, unknown>;
         if (msg.type === "snapshot") {
           // Bulk-initialise state
-          setAmdusiasState({ roomGroups: {}, walls: {}, outputLevels: {} });
+          setAmdusiasState({
+            roomGroups: {},
+            walls: {},
+            outputLevels: {},
+            nowPlaying: {},
+            albumArt: {},
+          });
           const events = (msg.state as Record<string, unknown>[]) ?? [];
           for (const e of events) applyEvent(e);
         } else if (msg.type !== "ack") {
@@ -726,6 +831,29 @@ export const SoundSystemPage: FC = () => {
               )}
             </p>
           </div>
+
+          {/* Now playing — spans both columns */}
+          {orderedRooms.some((r) => amdusiasState.nowPlaying[r.slug_name]) && (
+            <div className="col-span-1 lg:col-span-2 flex flex-col gap-3 rounded-xl border bg-muted/30 p-4">
+              <h2 className="text-base font-semibold text-muted-foreground uppercase tracking-wide">
+                {t("Now playing")}
+              </h2>
+              <div className="flex flex-row flex-wrap gap-3">
+                {orderedRooms.map((room) => {
+                  const info = amdusiasState.nowPlaying[room.slug_name];
+                  if (!info) return null;
+                  return (
+                    <NowPlayingCard
+                      key={room.slug_name}
+                      roomName={getName(room.name, room.slug_name)}
+                      info={info}
+                      artUrl={amdusiasState.albumArt[room.slug_name]}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Map — column 1 */}
           <div className="flex flex-col gap-3 rounded-xl border bg-muted/30 p-4">
