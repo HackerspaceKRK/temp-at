@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // ReservationEvent is the normalized calendar event sent to the tablet.
@@ -212,17 +212,17 @@ func resolveHostNames(parsed conduitEventSearchResult) map[string]string {
 // window passed as the `start` and `end` Unix-epoch-second query parameters.
 // When omitted it defaults to the server's current local day. It is registered
 // behind TabletAuthMiddleware so only kiosk tablets can read it.
-func handleReservations(c *fiber.Ctx) error {
+func handleReservations(c fiber.Ctx) error {
 	now := time.Now()
 	startOfDay := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 	rangeStart := startOfDay.Unix()
 	rangeEnd := startOfDay.AddDate(0, 0, 1).Unix()
 
-	if v := c.QueryInt("start", 0); v > 0 {
-		rangeStart = int64(v)
+	if v := fiber.Query[int64](c, "start", 0); v > 0 {
+		rangeStart = v
 	}
-	if v := c.QueryInt("end", 0); v > 0 {
-		rangeEnd = int64(v)
+	if v := fiber.Query[int64](c, "end", 0); v > 0 {
+		rangeEnd = v
 	}
 	if rangeEnd <= rangeStart {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "end must be after start"})

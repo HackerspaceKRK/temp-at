@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gofiber/contrib/websocket"
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/contrib/v3/websocket"
+	"github.com/gofiber/fiber/v3"
 )
 
 type EntityState struct {
@@ -109,7 +109,7 @@ func buildRoomStates() []*RoomState {
 	return states
 }
 
-func handleGetRoomStates(c *fiber.Ctx) error {
+func handleGetRoomStates(c fiber.Ctx) error {
 	states := buildRoomStates()
 	return c.JSON(states)
 }

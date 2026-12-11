@@ -4,7 +4,7 @@ import (
 	"net"
 	"sort"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // dhcpConnectionResponse describes how a device is attached to the network.
@@ -43,7 +43,7 @@ type dhcpLeasesResponse struct {
 
 // handleDhcpLeases serves the DHCP lease list, filtered to the subnets the
 // authenticated user's OIDC groups are permitted to see. Requires AuthMiddleware.
-func handleDhcpLeases(c *fiber.Ctx) error {
+func handleDhcpLeases(c fiber.Ctx) error {
 	if dhcpService == nil {
 		return c.Status(fiber.StatusServiceUnavailable).JSON(fiber.Map{"error": "DHCP tracking not configured"})
 	}

@@ -4,7 +4,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 var powerStatsRanges = map[string]struct {
@@ -21,7 +21,7 @@ type powerGroup struct {
 	order   int
 }
 
-func handlePowerStats(c *fiber.Ctx) error {
+func handlePowerStats(c fiber.Ctx) error {
 	r, ok := powerStatsRanges[c.Query("range", "48h")]
 	if !ok {
 		return c.Status(fiber.StatusBadRequest).SendString("Invalid range. Use '48h' or '7d'.")

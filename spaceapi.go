@@ -4,10 +4,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
-func handleSpaceAPI(c *fiber.Ctx) error {
+func handleSpaceAPI(c fiber.Ctx) error {
 	cfg := MustLoadConfig()
 	devices := vdevManager.Devices()
 	deviceMap := make(map[string]*VirtualDevice)

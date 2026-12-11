@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 	"golang.org/x/oauth2"
 )
 
@@ -58,16 +58,16 @@ const (
 	CookieName = "session_id"
 )
 
-func handleLoginRequest(c *fiber.Ctx) error {
+func handleLoginRequest(c fiber.Ctx) error {
 	if oauth2Config == nil {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "OIDC not configured"})
 	}
 
 	authCodeURL := oauth2Config.AuthCodeURL("state", oauth2.AccessTypeOffline)
-	return c.Redirect(authCodeURL, fiber.StatusFound)
+	return c.Redirect().Status(fiber.StatusFound).To(authCodeURL)
 }
 
-func handleAuthCallback(c *fiber.Ctx) error {
+func handleAuthCallback(c fiber.Ctx) error {
 	if oauth2Config == nil {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "OIDC not configured"})
 	}
@@ -145,7 +145,7 @@ func handleAuthCallback(c *fiber.Ctx) error {
 		SameSite: "Lax",
 	})
 
-	return c.Redirect("/")
+	return c.Redirect().Status(fiber.StatusFound).To("/")
 }
 
 // tabletSessionDuration is how long a kiosk tablet session stays valid.
@@ -185,7 +185,7 @@ func ipInTrustedSubnets(ipStr string) bool {
 
 // handleTabletAuth grants a long-lived control session to a tablet connecting
 // from a trusted subnet. Requests from outside those subnets get 401.
-func handleTabletAuth(c *fiber.Ctx) error {
+func handleTabletAuth(c fiber.Ctx) error {
 	clientIP := c.IP()
 	if !ipInTrustedSubnets(clientIP) {
 		log.Printf("Tablet auth denied for IP %s (not in a trusted subnet)", clientIP)
@@ -218,7 +218,7 @@ func handleTabletAuth(c *fiber.Ctx) error {
 	return c.JSON(fiber.Map{"ok": true})
 }
 
-func handleLogout(c *fiber.Ctx) error {
+func handleLogout(c fiber.Ctx) error {
 	cookie := c.Cookies(CookieName)
 	if cookie != "" {
 		gormDB.Delete(&SessionModel{}, "id = ?", cookie)
@@ -232,7 +232,7 @@ func handleLogout(c *fiber.Ctx) error {
 	return c.SendStatus(fiber.StatusOK)
 }
 
-func handleMe(c *fiber.Ctx) error {
+func handleMe(c fiber.Ctx) error {
 	cookie := c.Cookies(CookieName)
 	if cookie == "" {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Not logged in"})
@@ -369,7 +369,7 @@ func extractUserInfo(claims map[string]interface{}) fiber.Map {
 	}
 }
 
-func AuthMiddleware(c *fiber.Ctx) error {
+func AuthMiddleware(c fiber.Ctx) error {
 	cookie := c.Cookies(CookieName)
 	if cookie == "" {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Not logged in"})
@@ -391,7 +391,7 @@ func AuthMiddleware(c *fiber.Ctx) error {
 
 // TabletAuthMiddleware allows only requests carrying a valid tablet session
 // cookie (a session minted by handleTabletAuth from a trusted subnet).
-func TabletAuthMiddleware(c *fiber.Ctx) error {
+func TabletAuthMiddleware(c fiber.Ctx) error {
 	cookie := c.Cookies(CookieName)
 	if cookie == "" {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Not logged in"})
@@ -409,7 +409,7 @@ func TabletAuthMiddleware(c *fiber.Ctx) error {
 // AuthMiddleware stored in c.Locals. It returns an empty slice (not an error)
 // when the session carries no claims (e.g. tablet sessions) or no groups claim.
 // An error is only returned when the claims JSON is malformed.
-func getUserGroups(c *fiber.Ctx) ([]string, error) {
+func getUserGroups(c fiber.Ctx) ([]string, error) {
 	cachedClaimsStr, ok := c.Locals("cached_claims").(string)
 	if !ok || cachedClaimsStr == "" {
 		return nil, nil
@@ -446,7 +446,7 @@ func groupsFromClaims(claims map[string]interface{}) []string {
 	}
 }
 
-func DebugAccessAuthMiddleware(c *fiber.Ctx) error {
+func DebugAccessAuthMiddleware(c fiber.Ctx) error {
 	// Ensure user is authenticated first
 	// We check if "username" is set, which AuthMiddleware does.
 	// OR we can just check if AuthMiddleware has run.
@@ -498,7 +498,7 @@ func DebugAccessAuthMiddleware(c *fiber.Ctx) error {
 	return c.Next()
 }
 
-func handleBackchannelLogout(c *fiber.Ctx) error {
+func handleBackchannelLogout(c fiber.Ctx) error {
 	logoutToken := c.FormValue("logout_token")
 	if logoutToken == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Missing logout_token"})

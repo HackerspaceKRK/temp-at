@@ -1,12 +1,12 @@
 package main
 
 import (
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // handlePushVapidKey returns the server's VAPID public key for the frontend to
 // build a PushManager subscription.
-func handlePushVapidKey(c *fiber.Ctx) error {
+func handlePushVapidKey(c fiber.Ctx) error {
 	if pushService == nil {
 		return c.Status(fiber.StatusServiceUnavailable).SendString("push not available")
 	}
@@ -26,12 +26,12 @@ type pushSubscribeRequest struct {
 
 // handlePushSubscribe records a browser push subscription to be notified about
 // the print currently running on the given printer.
-func handlePushSubscribe(c *fiber.Ctx) error {
+func handlePushSubscribe(c fiber.Ctx) error {
 	if pushService == nil {
 		return c.Status(fiber.StatusServiceUnavailable).SendString("push not available")
 	}
 	var req pushSubscribeRequest
-	if err := c.BodyParser(&req); err != nil {
+	if err := c.Bind().Body(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).SendString(err.Error())
 	}
 	if req.PrinterID == "" || req.Subscription.Endpoint == "" ||
@@ -53,12 +53,12 @@ type pushUnsubscribeRequest struct {
 }
 
 // handlePushUnsubscribe removes a stored push subscription by endpoint.
-func handlePushUnsubscribe(c *fiber.Ctx) error {
+func handlePushUnsubscribe(c fiber.Ctx) error {
 	if pushService == nil {
 		return c.Status(fiber.StatusServiceUnavailable).SendString("push not available")
 	}
 	var req pushUnsubscribeRequest
-	if err := c.BodyParser(&req); err != nil {
+	if err := c.Bind().Body(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).SendString(err.Error())
 	}
 	if req.Endpoint == "" {

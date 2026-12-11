@@ -4,7 +4,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 type ProblemKind string
@@ -107,7 +107,7 @@ func findProblems(devices []*VirtualDevice, lastSeen map[string]time.Time, cfg *
 	return problems
 }
 
-func handleProblems(c *fiber.Ctx) error {
+func handleProblems(c fiber.Ctx) error {
 	lastSeen, err := vdevHistoryRepo.GetLastSeenTimes()
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).SendString(err.Error())

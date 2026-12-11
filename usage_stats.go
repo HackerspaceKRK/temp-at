@@ -6,7 +6,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 type UsageHeatmapDataPoint struct {
@@ -27,7 +27,7 @@ const (
 	DefaultHourlyDurationHours = 7 * 24
 )
 
-func handleUsageHeatmap(c *fiber.Ctx) error {
+func handleUsageHeatmap(c fiber.Ctx) error {
 	roomId := c.Query("roomId")
 	resolution := c.Query("resolution", "day")
 	durationStr := c.Query("duration")

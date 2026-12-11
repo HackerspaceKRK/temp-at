@@ -3,13 +3,13 @@ package main
 import (
 	"time"
 
-	"github.com/gofiber/contrib/websocket"
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/contrib/v3/websocket"
+	"github.com/gofiber/fiber/v3"
 )
 
 // requirePrinterStream rejects the request before the WebSocket upgrade when
 // no stream is registered for the printer.
-func requirePrinterStream(c *fiber.Ctx) error {
+func requirePrinterStream(c fiber.Ctx) error {
 	printerID := c.Params("+")
 	if printerStreamRegistry == nil {
 		return fiber.ErrNotFound

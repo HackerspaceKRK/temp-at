@@ -34,7 +34,7 @@ func TestComputeAveragedSeriesCaches(t *testing.T) {
 	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
 	require.NoError(t, err)
 	require.NoError(t, AutoMigrateModels(db))
-	repo := &VirtualDeviceHistoryRepository{db: db, deviceIDs: map[string]uint{}}
+	repo := &VirtualDeviceHistoryRepository{db: db, dbDevicesCache: map[string]*VirtualDeviceModel{}}
 
 	dev := VirtualDeviceModel{Name: "power1", Type: string(VdevTypePowerUsage)}
 	require.NoError(t, db.Create(&dev).Error)

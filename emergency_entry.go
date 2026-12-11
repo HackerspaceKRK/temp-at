@@ -16,7 +16,7 @@ import (
 	"text/template"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // Emergency entry access states reported to the frontend. Checks are applied in
@@ -96,7 +96,7 @@ type emergencyEntryStatusResponse struct {
 // With fresh=true the user's claims are re-fetched from the IdP instead of
 // using the session's cached copy. It returns the access status and, when the
 // status is ok, the username.
-func emergencyEntryAccess(c *fiber.Ctx, fresh bool) (string, string) {
+func emergencyEntryAccess(c fiber.Ctx, fresh bool) (string, string) {
 	cfg := ConfigInstance.EmergencyEntry
 	if cfg == nil {
 		return emergencyEntryDisabled, ""
@@ -180,7 +180,7 @@ func membershipActive(claims map[string]interface{}) bool {
 
 // handleEmergencyEntryStatus reports whether the caller may use emergency entry
 // and, if so, which doors are available.
-func handleEmergencyEntryStatus(c *fiber.Ctx) error {
+func handleEmergencyEntryStatus(c fiber.Ctx) error {
 	status, _ := emergencyEntryAccess(c, false)
 	resp := emergencyEntryStatusResponse{Status: status, Doors: []emergencyEntryDoorResponse{}}
 	if status == emergencyEntryOK {
@@ -201,9 +201,9 @@ type emergencyEntryOpenRequest struct {
 
 // handleEmergencyEntryOpen re-validates the caller against fresh IdP claims and
 // fires the configured HTTP request for the requested door.
-func handleEmergencyEntryOpen(c *fiber.Ctx) error {
+func handleEmergencyEntryOpen(c fiber.Ctx) error {
 	var req emergencyEntryOpenRequest
-	if err := c.BodyParser(&req); err != nil {
+	if err := c.Bind().Body(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
 	}
 

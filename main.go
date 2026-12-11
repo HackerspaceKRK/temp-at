@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gofiber/adaptor/v2"
-	"github.com/gofiber/contrib/websocket"
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3/middleware/adaptor"
+	"github.com/gofiber/contrib/v3/websocket"
+	"github.com/gofiber/fiber/v3"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"gorm.io/driver/sqlite"
@@ -146,8 +146,8 @@ func main() {
 	// When behind a trusted reverse proxy (e.g. Traefik), derive the real
 	// client IP from the X-Forwarded-For header instead of the proxy's IP.
 	if len(cfg.Web.TrustedProxies) > 0 {
-		fiberCfg.EnableTrustedProxyCheck = true
-		fiberCfg.TrustedProxies = cfg.Web.TrustedProxies
+		fiberCfg.TrustProxy = true
+		fiberCfg.TrustProxyConfig = fiber.TrustProxyConfig{Proxies: cfg.Web.TrustedProxies}
 		fiberCfg.ProxyHeader = fiber.HeaderXForwardedFor
 	}
 	app := fiber.New(fiberCfg)
@@ -158,7 +158,7 @@ func main() {
 	promRegistry.MustRegister(promCollector)
 
 	// Routes
-	app.Use(func(c *fiber.Ctx) error {
+	app.Use(func(c fiber.Ctx) error {
 		hostname := c.Hostname()
 		for _, domain := range cfg.Web.SpaceapiDomains {
 			if domain == hostname {
@@ -208,7 +208,7 @@ func main() {
 	}
 }
 
-func handleDeviceHistory(c *fiber.Ctx) error {
+func handleDeviceHistory(c fiber.Ctx) error {
 	deviceName := c.Query("device")
 	if deviceName == "" {
 		return c.Status(fiber.StatusBadRequest).SendString("Missing device query parameter")
@@ -229,9 +229,9 @@ type ControlRelayRequest struct {
 	State string `json:"state"` // "ON" or "OFF"
 }
 
-func handleControlRelay(c *fiber.Ctx) error {
+func handleControlRelay(c fiber.Ctx) error {
 	var req ControlRelayRequest
-	if err := c.BodyParser(&req); err != nil {
+	if err := c.Bind().Body(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).SendString(err.Error())
 	}
 
@@ -276,7 +276,7 @@ func fetchAndCacheImage(name string) {
 	})
 }
 
-func handleImage(c *fiber.Ctx) error {
+func handleImage(c fiber.Ctx) error {
 	name := c.Params("name")
 	if val, ok := cameraImages.Load(name); ok {
 		img := val.(CameraImage)
@@ -292,13 +292,13 @@ func handleImage(c *fiber.Ctx) error {
 var robotsTxt = []byte(`User-agent: *
 Disallow: /`)
 
-func handleRobots(c *fiber.Ctx) error {
+func handleRobots(c fiber.Ctx) error {
 	c.Set("Content-Type", "text/plain")
 	c.Set("Cache-Control", "no-cache")
 	return c.Status(fiber.StatusOK).Send(robotsTxt)
 }
 
-func handleDevices(c *fiber.Ctx) error {
+func handleDevices(c fiber.Ctx) error {
 	if mqttAdapter == nil {
 		return c.Status(fiber.StatusServiceUnavailable).SendString("MQTT adapter not initialized")
 	}
@@ -314,7 +314,7 @@ type roomMapEntry struct {
 	MapSquares [][2]int        `json:"map_squares"`
 }
 
-func handleAppConfig(c *fiber.Ctx) error {
+func handleAppConfig(c fiber.Ctx) error {
 	cfg := MustLoadConfig()
 
 	audioURL := ""
@@ -351,11 +351,11 @@ func handleAppConfig(c *fiber.Ctx) error {
 	})
 }
 
-func handleHealth(c *fiber.Ctx) error {
+func handleHealth(c fiber.Ctx) error {
 	return c.SendString("OK")
 }
 
-func handlePprofHeap(c *fiber.Ctx) error {
+func handlePprofHeap(c fiber.Ctx) error {
 	c.Set("Content-Type", "application/octet-stream")
 	c.Set("Content-Disposition", "attachment; filename=heap.pprof")
 	if err := pprof.WriteHeapProfile(c.Response().BodyWriter()); err != nil {

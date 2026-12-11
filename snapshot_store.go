@@ -8,7 +8,7 @@ import (
 	"image/jpeg"
 	"sync"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 	"golang.org/x/image/draw"
 )
 
@@ -119,7 +119,7 @@ func (s *SnapshotStore) Get(filename string) ([]byte, string, error) {
 }
 
 // HandleSnapshot is an HTTP handler for Fiber that serves a cached snapshot variant.
-func (s *SnapshotStore) HandleSnapshot(c *fiber.Ctx) error {
+func (s *SnapshotStore) HandleSnapshot(c fiber.Ctx) error {
 	data, mediaType, err := s.Get(c.Params("filename"))
 	if err != nil || len(data) == 0 {
 		return fiber.ErrNotFound

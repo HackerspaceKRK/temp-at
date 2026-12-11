@@ -4,14 +4,13 @@ import (
 	"embed"
 	"io/fs"
 	"log"
-	"net/http"
 	"os"
 	"os/exec"
 	"strings"
 
-	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/filesystem"
-	"github.com/gofiber/fiber/v2/middleware/proxy"
+	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/middleware/static"
+	"github.com/gofiber/fiber/v3/middleware/proxy"
 )
 
 //go:generate npm install --prefix at2-web
@@ -31,7 +30,7 @@ func SetupFrontend(app *fiber.App, devMode bool) {
 			log.Fatalf("Failed to start frontend: %v", err)
 		}
 
-		app.All("*", func(c *fiber.Ctx) error {
+		app.All("*", func(c fiber.Ctx) error {
 			if strings.HasPrefix(c.Path(), "/api") {
 				return c.Next()
 			}
@@ -45,14 +44,13 @@ func SetupFrontend(app *fiber.App, devMode bool) {
 			log.Fatalf("Failed to get dist fs: %v", err)
 		}
 
-		app.Use("/", filesystem.New(filesystem.Config{
-			Root:   http.FS(distFS),
-			Index:  "index.html",
-			Browse: false,
+		app.Use("/", static.New("", static.Config{
+			FS:         distFS,
+			IndexNames: []string{"index.html"},
 		}))
 
 		// SPA fallback: If file not found, serve index.html
-		app.Use(func(c *fiber.Ctx) error {
+		app.Use(func(c fiber.Ctx) error {
 			if strings.HasPrefix(c.Path(), "/api") {
 				return c.Next()
 			}

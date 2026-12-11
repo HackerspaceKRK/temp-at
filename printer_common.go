@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // PrinterType tells the frontend which vendor-specific fields a printer state
@@ -112,7 +112,7 @@ func currentPrintTaskID(printerID string) string {
 
 // handlePrinterThumbnail serves the cached preview PNG of a printer's current
 // print, whichever vendor service owns the printer.
-func handlePrinterThumbnail(c *fiber.Ctx) error {
+func handlePrinterThumbnail(c fiber.Ctx) error {
 	// "+" is a greedy param so printer IDs containing slashes (e.g.
 	// "bambu/cnc/printer") are captured whole.
 	id := c.Params("+")
