@@ -23,14 +23,14 @@ const RoomUsageStatsComponent: FC<RoomUsageStatsProps> = ({ rooms }) => {
     const { t } = useTranslation();
     const { getName } = useLocale();
     const [selectedRoomId, setSelectedRoomId] = useState<string>("");
-    const [timeRange, setTimeRange] = useState<"month" | "week">("week");
+    const [timeRange, setTimeRange] = useState<"year" | "week">("week");
     const [data, setData] = useState<UsageHeatmapResponse | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const { ref: containerRef, hasBeenInView } = useHasBeenInView<HTMLDivElement>(rooms.length > 0);
 
-    const resolution = timeRange === "month" ? "day" : "hour";
-    const duration = timeRange === "month" ? 60 : 168 * 2;
+    const resolution = timeRange === "year" ? "day" : "hour";
+    const duration = timeRange === "year" ? 365 : 168 * 2;
 
     useEffect(() => {
         if (!hasBeenInView) return;
@@ -94,7 +94,7 @@ const RoomUsageStatsComponent: FC<RoomUsageStatsProps> = ({ rooms }) => {
 
                         <Select
                             value={timeRange}
-                            onValueChange={(val) => setTimeRange(val as "month" | "week")}
+                            onValueChange={(val) => setTimeRange(val as "year" | "week")}
                         >
                             <SelectTrigger className="w-[240px] h-8">
                                 <SelectValue />
@@ -103,8 +103,8 @@ const RoomUsageStatsComponent: FC<RoomUsageStatsProps> = ({ rooms }) => {
                                 <SelectItem value="week">
                                     {t("Last 14 Days")} ({t("Hourly")})
                                 </SelectItem>
-                                <SelectItem value="month">
-                                    {t("Last 60 Days")} ({t("Daily")})
+                                <SelectItem value="year">
+                                    {t("Last 365 Days")} ({t("Daily")})
                                 </SelectItem>
                             </SelectContent>
                         </Select>

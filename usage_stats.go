@@ -21,7 +21,7 @@ type UsageHeatmapResponse struct {
 }
 
 const (
-	MaxDailyDurationHours      = 60 * 24
+	MaxDailyDurationHours      = 365 * 24
 	MaxHourlyDurationHours     = 14 * 24
 	DefaultDailyDurationHours  = 30 * 24
 	DefaultHourlyDurationHours = 7 * 24
