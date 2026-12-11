@@ -9,8 +9,8 @@ import (
 	"strings"
 
 	"github.com/gofiber/fiber/v3"
-	"github.com/gofiber/fiber/v3/middleware/static"
 	"github.com/gofiber/fiber/v3/middleware/proxy"
+	"github.com/gofiber/fiber/v3/middleware/static"
 )
 
 //go:generate npm install --prefix at2-web
@@ -29,6 +29,10 @@ func SetupFrontend(app *fiber.App, devMode bool) {
 		if err := cmd.Start(); err != nil {
 			log.Fatalf("Failed to start frontend: %v", err)
 		}
+
+		policy := proxy.DefaultSecurityPolicy()
+		policy.AllowPrivateIPs = true
+		proxy.WithSecurityPolicy(policy)
 
 		app.All("*", func(c fiber.Ctx) error {
 			if strings.HasPrefix(c.Path(), "/api") {

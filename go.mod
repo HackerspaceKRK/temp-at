@@ -10,7 +10,7 @@ require (
 	github.com/eclipse/paho.mqtt.golang v1.5.2
 	github.com/go-routeros/routeros/v3 v3.0.1
 	github.com/goccy/go-yaml v1.19.2
-	github.com/gofiber/contrib/v3/websocket v1.3.3
+	github.com/gofiber/contrib/v3/websocket v1.3.2
 	github.com/gofiber/fiber/v3 v3.7.0
 	github.com/gofrs/uuid/v5 v5.5.1
 	github.com/jlaffaye/ftp v0.2.4
@@ -57,7 +57,7 @@ require (
 	github.com/savsgio/gotils v0.0.0-20250924091648-bce9a52d7761 // indirect
 	github.com/tinylib/msgp v1.6.5 // indirect
 	github.com/valyala/bytebufferpool v1.0.0 // indirect
-	github.com/valyala/fasthttp v1.82.0 // indirect
+	github.com/valyala/fasthttp v1.81.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
